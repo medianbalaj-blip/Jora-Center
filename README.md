@@ -8,6 +8,23 @@ A new frontend for joracenter.com, built with React, TypeScript, Vite, Three.js 
 - **Pages:** home, all products, the 6 category pages, product pages, offers, Jora Center Card, about, favourites, and a 404 page. URLs match the live site (`/produktet/kategoria/<cat>/<slug>`, `/oferta`, `/jora-center-card`, `/rreth-nesh`), and the old `/products/category/...` links redirect.
 - **3D hero:** a red showroom of real product cut-outs on plinths. The camera dollies through it as you scroll, and you can click a product to open it. On low-power devices, when the user has reduced motion turned on, or when Save-Data is on, a 2.5D version is shown instead. Add `?3d=full`, `?3d=lite` or `?3d=none` to the URL to force a version.
 
+## Content added in v2 (from joracenter.com, 7 Dec 2026)
+
+- Fresh prices and stock for all 302 products.
+- The 7 most recent flyers (`src/lib/site.ts` → `FLYERS`). The newest one is shown automatically, with a live countdown while it is running. To add a new flyer, put it at the top of the list and drop its cover in `public/media/flyers/`.
+- Real photos of the Komoran and Sllatinë e Madhe stores.
+- Delivery and returns policy pages (`/politika-dergesave`, `/politika-kthimit`), a careers page (`/karriera`) with all 16 positions, and support email and hours.
+- **Note:** the live homepage says "Kthim brenda 14 ditësh", but the live returns policy says return requests must be made within 24 hours. This site follows the policy (24 hours). Update `PERKS` in `src/sections/Trust.tsx` once you decide which one is correct.
+
+## v3 additions
+
+- Pinned "Produkti në fokus" scroll story (Arzum OKKA Espresso Pro, real features and stock), a draggable rail of big-ticket items, a red "product trail" band (move the mouse to leave a trail of real products), stacking delivery/returns cards, kinetic hero letters that react to the cursor, and price digits that roll into place on product pages.
+- From the older jora.center site and the public Facebook page: founded in 2014 in Komoran, opening hours (every day 07:00–23:00), and 82% recommend from 294 Facebook reviews (`HISTORY` in `src/lib/site.ts`). Check that these are still current before going live.
+
+## v4 motion layer
+
+`src/lib/fxGlobal.ts` adds site-wide motion without touching React-managed DOM: in-view reveals (product images unveil, price tags stamp on, text blurs in), magnetic buttons, click ripples, scroll-velocity lean on product grids and letter scramble on nav and footer links. Plus a spinning flyer badge in the hero, a trailing cursor ring, heart bursts on favourites, a cart-icon wiggle, a back-to-top button with a progress ring, a product-shuffle preloader, and outlined marquees in category headers. Everything is disabled automatically for visitors who prefer reduced motion.
+
 ## Cart and checkout: how the integration works
 
 - The cart is saved in `localStorage` under **`jora-cart:guest`**, using **exactly the same item format** as the live store (`id, name, category, size, discount, imageUrl, price, stock, quantity`).
