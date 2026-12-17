@@ -90,18 +90,16 @@ html.has-cursor .cursor { display: block; }
 .cursor__pulse { position: fixed; left: 0; top: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 1.5px solid var(--red); }
 
 /* ============ Preloader ============ */
-.pre { position: fixed; inset: 0; z-index: 900; color: #fff; display: grid; place-items: center; }
-html.intro-seen .pre { display: none; }
-.pre__panel { position: absolute; left: 0; right: 0; height: 50.5%; background: radial-gradient(120% 100% at 50% 100%, var(--red) 0%, var(--red-deep) 60%, #7a0a10 100%); }
-.pre__panel--top { top: 0; background: radial-gradient(120% 100% at 50% 0%, var(--red) 0%, var(--red-deep) 60%, #7a0a10 100%); }
-.pre__panel--bottom { bottom: 0; }
-.pre__center { position: relative; width: min(46vw, 360px); aspect-ratio: 1; display: grid; place-items: center; }
-.pre__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 30px 40px #0006); opacity: 0; }
-.pre__logo { position: relative; width: min(70vw, 420px); height: auto; opacity: 0; }
+.pre { position: fixed; inset: 0; z-index: 900; color: #fff; overflow: hidden; background: radial-gradient(120% 90% at 50% 100%, var(--red) 0%, var(--red-deep) 62%, #7a0a10 100%); will-change: transform; }
+.pre__inner { position: absolute; inset: 0; display: grid; place-items: center; }
+.pre__mask { overflow: hidden; padding-block: .3em; }
+.pre__logo { display: block; width: min(70vw, 420px); height: auto; }
 .pre__logo .logo__mark, .pre__logo .logo__word { fill: #fff; }
+html.intro-seen .pre { display: none; }
 .pre__foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(20px, 5vh, 48px); display: grid; gap: 16px; }
 .pre__meta { display: flex; justify-content: space-between; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; overflow: hidden; }
-.pre__meta span { display: inline-block; }
+.pre__meta span { display: inline-block; white-space: nowrap; }
+@media (max-width: 520px) { .pre__meta { justify-content: flex-start; } .pre__meta span:first-child { display: none; } }
 .pre__line { height: 1px; background: #ffffff40; transform-origin: left; }
 .pre__bar { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
 .pre__countwrap { display: flex; align-items: flex-end; gap: 12px; overflow: hidden; line-height: .8; }
@@ -109,12 +107,9 @@ html.intro-seen .pre { display: none; }
 .pre__countwrap small { font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; padding-bottom: 1.2em; }
 
 /* ============ Page transition ============ */
-.tr { position: fixed; inset: 0; z-index: 880; display: none; place-items: center; pointer-events: all; }
-.tr__panel { position: absolute; inset: 0; transform: translateY(100%); }
-.tr__panel--a { background: var(--ink); }
-.tr__panel--b { background: var(--red); }
-.tr__logo { position: relative; width: min(60vw, 320px); opacity: 0; }
-.tr__logo .logo__mark, .tr__logo .logo__word { fill: #fff; }
+.tr { position: fixed; inset: 0; z-index: 880; display: none; place-items: center; pointer-events: all; background: var(--ink); color: #fff; will-change: transform; box-shadow: 0 -10px 0 var(--red); }
+.tr__mask { overflow: hidden; max-width: min(90vw, 1100px); padding: .08em var(--gutter) .16em; }
+.tr__label { display: block; font-size: clamp(2rem, 6vw, 5.6rem); font-weight: 850; letter-spacing: -.04em; word-spacing: .14em; line-height: 1.02; font-variation-settings: "wdth" 66; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 
 /* ============ Logo ============ */
 .logo { height: auto; }
@@ -267,7 +262,10 @@ html.intro-seen .pre { display: none; }
 .hero__word:last-child { margin-right: 0; }
 .hero__t .ch { display: inline-block; transform-origin: 50% 100%; will-change: transform; }
 .hero__t .chi { display: inline-block; transform-origin: 50% 100%; }
-html.js:not(.intro-seen) .hero__t .chi { opacity: 0; }
+/* hidden until its entrance runs (also on return visits, so it never shows then jumps);
+   the safety animation shows it anyway if the script never gets there */
+html.js .hero__t .chi { opacity: 0; animation: chiSafe 0s 7s forwards; }
+@keyframes chiSafe { to { opacity: 1; } }
 .hero__line:nth-child(2) { padding-left: .9em; }
 .hero__line:nth-child(3) .hero__word:last-child { color: var(--tag); }
 .hero__sub { max-width: 30ch; margin-top: 26px; font-size: clamp(1.05rem, 1.4vw, 1.35rem); font-weight: 550; opacity: .92; }
@@ -549,7 +547,7 @@ html.js:not(.intro-seen) .hero__t .chi { opacity: 0; }
 .ft__top { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 
 /* ============ Page heads ============ */
-.page { padding-top: calc(var(--nav-h) + 50px); }
+.page { padding-top: calc(var(--nav-h) + 50px); overflow-x: clip; } /* 3D entrances must never widen the page */
 .home, .cardp { padding-top: 0; }
 .ph { display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; align-items: end; padding-block: clamp(40px, 6vw, 90px) clamp(30px, 4vw, 60px); position: relative; }
 .ph__t { font-size: clamp(2.8rem, 1rem + 6vw, 8rem); line-height: .88; font-weight: 850; letter-spacing: -.05em; font-variation-settings: "wdth" 68; text-wrap: balance; }
@@ -806,18 +804,11 @@ html.js:not(.intro-seen) .hero__t .chi { opacity: 0; }
 .ripple { position: absolute; border-radius: 50%; background: currentColor; pointer-events: none; z-index: -1; }
 
 /* Intro: department names + skip */
-.pre__words { position: absolute; left: var(--gutter); top: clamp(80px, 14vh, 150px); width: 80vw; height: 1.15em; overflow: hidden; font-size: clamp(1.8rem, 3.6vw, 3.4rem); font-weight: 850; letter-spacing: -.035em; line-height: 1.1; font-variation-settings: "wdth" 70; }
-.pre__word { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; }
 .pre__skip { position: absolute; right: var(--gutter); top: clamp(20px, 4vh, 40px); z-index: 2; color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; padding: 10px 16px; border-radius: 99px; box-shadow: inset 0 0 0 1px #ffffff55; transition: background var(--dur-xs); }
 .pre__skip:hover { background: #ffffff22; }
 
 /* Page transition: destination name */
-.tr__center { position: relative; display: grid; justify-items: center; gap: 26px; padding-inline: var(--gutter); }
-.tr__label { display: flex; flex-wrap: wrap; justify-content: center; max-width: min(92vw, 1100px); overflow: hidden; color: #fff; font-size: clamp(2rem, 6vw, 5.6rem); font-weight: 850; letter-spacing: -.045em; line-height: 1.02; font-variation-settings: "wdth" 66; padding-bottom: .1em; text-align: center; }
-.tr__word { display: inline-flex; margin-inline: .14em; white-space: nowrap; }
-.tr__ch { display: inline-block; }
 .ph__rule { display: block; height: 2px; margin-top: clamp(18px, 2.4vw, 30px); max-width: 220px; background: var(--red); transform-origin: 0 50%; }
-.tr__panel { transform-origin: 50% 0; }
 
 /* Side rail (SideRail.tsx), wide screens with a mouse */
 .srail { position: fixed; left: 10px; top: 50%; translate: 0 -50%; z-index: 150; display: none; align-items: stretch; gap: 8px; color: var(--ink); transition: color var(--dur-sm) var(--ease-out), opacity var(--dur-sm), translate var(--dur-md) var(--ease-out); }
@@ -866,8 +857,7 @@ html.js:not(.intro-seen) .hero__t .chi { opacity: 0; }
 /* ============ Reduced motion ============ */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-  html.js:not(.intro-seen) .hero__t .chi { opacity: 1; }
+  html.js .hero__t .chi { opacity: 1; animation: none; }
   .hero__stat { display: none; }
-  .pre__word:first-child { opacity: 1; }
   .srail span { transition: none; }
 }

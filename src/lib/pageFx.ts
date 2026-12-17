@@ -53,7 +53,7 @@ export function wireFx(root: HTMLElement) {
       // transformPerspective gives the tilt real depth (without it rotateX just squashes)
       gsap.from(el.children, { y: 70, opacity: 0, rotateX: -18, transformPerspective: 900, transformOrigin: "50% 0%", stagger: 0.07, duration: 1.2, delay, scrollTrigger: st });
     } else if (kind === "tilt") {
-      gsap.from(el.children, { yPercent: 30, opacity: 0, rotateX: -70, transformPerspective: 1100, transformOrigin: "50% 100%", stagger: 0.09, duration: 1.3, delay, scrollTrigger: st });
+      gsap.from(el.children, { yPercent: 30, opacity: 0, rotateX: -55, transformPerspective: 1200, transformOrigin: "50% 100%", stagger: 0.09, duration: 1.3, delay, scrollTrigger: st });
     } else if (kind === "left" || kind === "right") {
       gsap.from(el, { xPercent: kind === "left" ? -14 : 14, opacity: 0, duration: 1.3, delay, scrollTrigger: st });
     } else if (kind === "rule") {
