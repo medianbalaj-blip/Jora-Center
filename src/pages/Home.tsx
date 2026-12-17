@@ -11,6 +11,8 @@ import { Trust } from "../sections/Trust";
 import { CardTeaser } from "../sections/CardTeaser";
 import { Stores } from "../sections/Stores";
 import { Rail } from "../sections/Rail";
+import { Ring3D } from "../sections/Ring3D";
+import { SideRail } from "../components/SideRail";
 import { ABOUT } from "../lib/site";
 
 const PERKS = ["Dërgesë në të gjithë Kosovën", "Pagesë me para në dorëzim", "Fletushkë e re çdo javë", "Pikë në çdo blerje me Jora Center Card", "Komoran dhe Sllatinë e Madhe"];
@@ -35,11 +37,13 @@ export default function Home() {
       <Spotlight />
       <Rail title="Të rejat në raft" lead="Nga setet e kopshtit te makinat e kafesë dhe pajisjet e shtëpisë. Tërhiqni për t’i parë, prekni për detajet." products={collection("newArrivals")} cta={{ to: "/produktet", label: "Të gjitha produktet" }} />
       <Story />
+      <Ring3D />
       <Offers />
       <Trail />
       <Trust />
       <CardTeaser />
       <Stores />
+      <SideRail />
     </Page>
   );
 }

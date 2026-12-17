@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { gsap, prefersReduced, scrollToTop, ScrollTrigger } from "../lib/motion";
+import { gsap, prefersReduced, scrollToTop, ScrollTrigger, EASE, STAGGER } from "../lib/motion";
+import { useCatalog, displayName } from "../lib/catalog";
 import { Logo } from "./Logo";
 import { PAGE_READY } from "./Page";
 
@@ -8,19 +9,48 @@ import { PAGE_READY } from "./Page";
 let lastReady = 0;
 if (typeof window !== "undefined") window.addEventListener(PAGE_READY, () => { lastReady = performance.now(); });
 
+const ROUTES: Record<string, string> = {
+  "/": "Kryefaqja", "/produktet": "Të gjitha produktet", "/oferta": "Ofertat e javës", "/jora-center-card": "Jora Center Card",
+  "/rreth-nesh": "Rreth nesh", "/karriera": "Karriera", "/politika-dergesave": "Politika e dërgesave",
+  "/politika-kthimit": "Politika e kthimit", "/te-preferuarat": "Të preferuarat",
+};
+
+/** Fill the curtain label with one span per character (built as DOM, so names are never parsed as HTML). */
+function setLabel(host: HTMLElement | null, text: string) {
+  if (!host) return;
+  host.replaceChildren(...[...text].map((ch) => {
+    const s = document.createElement("span");
+    s.className = "tr__ch";
+    s.textContent = ch === " " ? " " : ch;
+    return s;
+  }));
+}
+
 /**
- * Page transition: intercepts internal link clicks, sweeps the red shutter up over
- * the page, swaps the route underneath, then pulls the shutter away.
+ * Page transition: intercepts internal link clicks, sweeps two leaning panels up over the
+ * page with the destination's name rising letter by letter, swaps the route underneath,
+ * waits for the new page to mount, then pulls the shutter away.
  */
 export function Transition() {
   const nav = useNavigate();
   const loc = useLocation();
+  const { bySlug, catBySlug } = useCatalog();
+  const names = useRef({ bySlug, catBySlug });
+  names.current = { bySlug, catBySlug };
   const el = useRef<HTMLDivElement>(null);
+  const lbl = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
   const pending = useRef(false);
   const navAt = useRef(0);
 
   useEffect(() => {
+    const labelFor = (path: string) => {
+      if (ROUTES[path]) return ROUTES[path];
+      const m = path.match(/^\/produktet\/kategoria\/([^/]+)(?:\/([^/]+))?/);
+      if (m?.[2]) { const p = names.current.bySlug.get(m[2]); if (p) return displayName(p).slice(0, 42); }
+      if (m?.[1]) return names.current.catBySlug.get(m[1])?.name ?? "Produktet";
+      return "Jora Center";
+    };
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element)?.closest?.("a");
@@ -34,11 +64,12 @@ export function Transition() {
       if (busy.current) return;
       if (prefersReduced()) { nav(to); return; }
       busy.current = true;
-      const s = el.current!;
+      setLabel(lbl.current, labelFor(url.pathname));
       gsap.timeline()
-        .set(s, { display: "grid" })
-        .fromTo(".tr__panel", { yPercent: 100 }, { yPercent: 0, duration: 0.7, ease: "expo.inOut", stagger: 0.06 })
-        .fromTo(".tr__logo", { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: "expo.out" }, 0.35)
+        .set(el.current, { display: "grid" })
+        .fromTo(".tr__panel", { yPercent: 100, skewY: 7 }, { yPercent: 0, skewY: 0, duration: 0.75, ease: EASE.inOut, stagger: 0.07 })
+        .fromTo(".tr__logo", { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: EASE.out }, 0.35)
+        .fromTo(".tr__ch", { yPercent: 115, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: EASE.out, stagger: STAGGER.chars }, 0.4)
         .add(() => { pending.current = true; navAt.current = performance.now(); nav(to); });
     };
     window.addEventListener("click", onClick, true);
@@ -61,8 +92,10 @@ export function Transition() {
         scrollToTop(true);
         ScrollTrigger.refresh();
         gsap.timeline({ onComplete: () => { busy.current = false; gsap.set(el.current, { display: "none" }); } })
-          .to(".tr__logo", { yPercent: -60, opacity: 0, duration: 0.4, ease: "expo.in" }, 0.05)
-          .to(".tr__panel", { yPercent: -100, duration: 0.85, ease: "expo.inOut", stagger: 0.06 }, 0.15);
+          .to(".tr__ch", { yPercent: -115, opacity: 0, duration: 0.4, ease: EASE.in, stagger: STAGGER.chars * 0.6 }, 0)
+          .to(".tr__logo", { yPercent: -60, opacity: 0, duration: 0.4, ease: EASE.in }, 0.05)
+          .to(".tr__panel", { yPercent: -100, skewY: -6, duration: 0.9, ease: EASE.inOut, stagger: 0.07 }, 0.2)
+          .set(".tr__panel", { skewY: 0 });
       });
     };
     const fallback = window.setTimeout(reveal, 1500);
@@ -75,7 +108,10 @@ export function Transition() {
     <div ref={el} className="tr" aria-hidden>
       <div className="tr__panel tr__panel--a" />
       <div className="tr__panel tr__panel--b" />
-      <Logo className="tr__logo" tagline={false} />
+      <div className="tr__center">
+        <Logo className="tr__logo" tagline={false} />
+        <div ref={lbl} className="tr__label" />
+      </div>
     </div>
   );
 }

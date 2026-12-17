@@ -5,6 +5,7 @@ import { Footer } from "./components/Footer";
 import { CartDrawer } from "./components/CartDrawer";
 import { Search } from "./components/Search";
 import { Cursor } from "./components/Cursor";
+import { Press } from "./components/Press";
 import { Preloader } from "./components/Preloader";
 import { Transition } from "./components/Transition";
 import { ScrollProgress } from "./components/ScrollProgress";
@@ -40,6 +41,7 @@ export default function App() {
     <>
       <Preloader />
       <Cursor />
+      <Press />
       <ScrollProgress />
       <Nav onSearch={() => setSearch(true)} />
       <main id="main" tabIndex={-1}>

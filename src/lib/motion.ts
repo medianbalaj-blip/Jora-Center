@@ -5,13 +5,14 @@ import { Draggable } from "gsap/Draggable";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { Flip } from "gsap/Flip";
 import Lenis from "lenis";
+import { EASE, DUR, STAGGER } from "./tokens";
 import { useLayoutEffect, useRef, type DependencyList, type RefObject } from "react";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin, Flip);
-gsap.defaults({ ease: "expo.out", duration: 1.1 });
+gsap.defaults({ ease: EASE.out, duration: 1.1 });
 gsap.config({ nullTargetWarn: false });
 
-export { gsap, ScrollTrigger, SplitText, Draggable, Flip };
+export { gsap, ScrollTrigger, SplitText, Draggable, Flip, EASE, DUR, STAGGER };
 
 export const prefersReduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const isTouch = () => typeof window !== "undefined" && window.matchMedia("(hover: none), (pointer: coarse)").matches;
