@@ -38,6 +38,32 @@ export function sceneTier(): Tier {
 let lenis: Lenis | null = null;
 export const getLenis = () => lenis;
 
+/**
+ * The cover: while the intro or the page curtain hides the page, entrance animations
+ * must wait, or they play (and finish) unseen behind it. Whoever covers the page calls
+ * setCovered(true), and setCovered(false) the moment it starts to lift.
+ */
+const COVER_LIFT = "jora:cover-lift";
+let covered = false;
+let liftAt = 0, liftLead = 0;
+export const isCovered = () => covered;
+/** lead: seconds until the cover is actually out of the way (the panels take a moment). */
+export function setCovered(on: boolean, lead = 0) {
+  covered = on;
+  if (on) return;
+  liftAt = performance.now(); liftLead = lead;
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(COVER_LIFT));
+}
+/** Extra delay for entrances already on screen, so they start as the page comes into view. */
+export const entranceLead = () => Math.max(0, liftLead - (performance.now() - liftAt) / 1000);
+/** Runs fn now, or as soon as the cover lifts. Returns a cancel function. */
+export function whenUncovered(fn: () => void): () => void {
+  if (!covered) { fn(); return () => {}; }
+  const h = () => fn();
+  window.addEventListener(COVER_LIFT, h, { once: true });
+  return () => window.removeEventListener(COVER_LIFT, h);
+}
+
 export function startSmoothScroll() {
   watchPageHeight();
   if (lenis || prefersReduced()) return;

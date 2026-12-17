@@ -43,6 +43,9 @@ function ripple(host: HTMLElement, e: PointerEvent) {
 }
 
 function squish(el: HTMLElement) {
+  // a CSS transition on transform would fight the tween and make it lag and wobble
+  const tp = getComputedStyle(el).transitionProperty;
+  if (/\b(all|transform|scale)\b/.test(tp)) return;
   gsap.timeline({ overwrite: "auto" })
     .to(el, { scale: 0.86, duration: 0.12, ease: "power2.out" })
     .to(el, { scale: 1, duration: 0.7, ease: EASE.elastic });

@@ -1,8 +1,10 @@
-import { gsap, ScrollTrigger, SplitText, prefersReduced, isTouch } from "./motion";
+import { gsap, ScrollTrigger, SplitText, prefersReduced, isTouch, entranceLead } from "./motion";
 
 /**
  * Declarative scroll motion. Mark elements in JSX and this wires them up:
  *  data-reveal="lines" | "words" | "chars" | "fade" | "up" | "img" | "scale" | "stagger"
+ *               | "left" | "right" (slide in from that side) | "rule" (line draws across)
+ *               | "tilt" (children flip up in 3D, one after another)
  *  data-count="302"         counts up when it enters
  *  data-speed="0.2"         parallax (positive = slower than scroll)
  *  class "magnetic"         follows the pointer a little
@@ -18,9 +20,12 @@ export function wireFx(root: HTMLElement) {
     return () => {};
   }
 
+  // things already on screen wait until the curtain has cleared them
+  const lead = entranceLead();
+  const vh = window.innerHeight;
   q("[data-reveal]").forEach((el) => {
     const kind = el.dataset.reveal;
-    const delay = Number(el.dataset.delay || 0);
+    const delay = Number(el.dataset.delay || 0) + (lead && el.getBoundingClientRect().top < vh * 0.9 ? lead : 0);
     const st = { trigger: el, start: el.dataset.start || "top 88%", once: true };
     if (kind === "lines" || kind === "words" || kind === "chars") {
       const split = SplitText.create(el, {
@@ -45,7 +50,14 @@ export function wireFx(root: HTMLElement) {
     } else if (kind === "scale") {
       gsap.from(el, { scale: 0.86, opacity: 0, duration: 1.4, delay, scrollTrigger: st });
     } else if (kind === "stagger") {
-      gsap.from(el.children, { y: 70, opacity: 0, rotateX: -18, transformOrigin: "50% 0%", stagger: 0.07, duration: 1.2, delay, scrollTrigger: st });
+      // transformPerspective gives the tilt real depth (without it rotateX just squashes)
+      gsap.from(el.children, { y: 70, opacity: 0, rotateX: -18, transformPerspective: 900, transformOrigin: "50% 0%", stagger: 0.07, duration: 1.2, delay, scrollTrigger: st });
+    } else if (kind === "tilt") {
+      gsap.from(el.children, { yPercent: 30, opacity: 0, rotateX: -70, transformPerspective: 1100, transformOrigin: "50% 100%", stagger: 0.09, duration: 1.3, delay, scrollTrigger: st });
+    } else if (kind === "left" || kind === "right") {
+      gsap.from(el, { xPercent: kind === "left" ? -14 : 14, opacity: 0, duration: 1.3, delay, scrollTrigger: st });
+    } else if (kind === "rule") {
+      gsap.from(el, { scaleX: 0, transformOrigin: "0% 50%", duration: 1.4, ease: "expo.inOut", delay, scrollTrigger: st });
     } else if (kind === "up") {
       gsap.from(el, { y: 90, opacity: 0, duration: 1.3, delay, scrollTrigger: st });
     } else {

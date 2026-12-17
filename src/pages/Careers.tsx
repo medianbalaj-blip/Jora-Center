@@ -8,7 +8,7 @@ export default function Careers() {
       <PageHead kicker="Karriera" title="Punë në Jora Center" big lead={CAREERS.intro} />
       <section className="wrap cr">
         <p className="cr__note" data-reveal="fade">Aplikoni për njërën nga këto pozita në njërin nga dyqanet tona.</p>
-        <ul className="cr__list" data-reveal="stagger">
+        <ul className="cr__list" data-reveal="tilt">
           {CAREERS.positions.map((p, i) => (
             <li key={p}>
               <a href={storeUrl(CAREERS.applyUrl)} target="_blank" rel="noopener noreferrer" data-cursor="Apliko">

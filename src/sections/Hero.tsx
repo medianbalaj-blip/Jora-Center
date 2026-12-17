@@ -84,7 +84,7 @@ export function Hero() {
       });
       tl.to(chars, {
         x: () => gsap.utils.random(-500, 500), y: () => gsap.utils.random(-400, 200), z: () => gsap.utils.random(-200, 400),
-        rotate: () => gsap.utils.random(-90, 90), opacity: 0, filter: "blur(8px)", stagger: { each: 0.01, from: "random" }, duration: 0.5, ease: "power2.in",
+        rotate: () => gsap.utils.random(-90, 90), opacity: 0, scale: 0.6, stagger: { each: 0.01, from: "random" }, duration: 0.5, ease: "power2.in",
       }, 0)
         .to(".hero__lower, .hero__meta, .hero__badge", { y: -80, autoAlpha: 0, duration: 0.25, ease: "power2.in" }, 0)
         .fromTo(".hero__stat .sl", { yPercent: 110 }, { yPercent: 0, stagger: 0.08, duration: 0.3, ease: "expo.out" }, 0.45)

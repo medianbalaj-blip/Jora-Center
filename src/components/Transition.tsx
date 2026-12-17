@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { gsap, prefersReduced, scrollToTop, ScrollTrigger, EASE, STAGGER } from "../lib/motion";
+import { gsap, prefersReduced, scrollToTop, ScrollTrigger, setCovered, EASE, STAGGER } from "../lib/motion";
 import { useCatalog, displayName } from "../lib/catalog";
 import { Logo } from "./Logo";
 import { PAGE_READY } from "./Page";
@@ -15,14 +15,22 @@ const ROUTES: Record<string, string> = {
   "/politika-kthimit": "Politika e kthimit", "/te-preferuarat": "Të preferuarat",
 };
 
-/** Fill the curtain label with one span per character (built as DOM, so names are never parsed as HTML). */
+/**
+ * Fill the curtain label: one span per character, grouped in unbreakable words so a long
+ * name wraps between words (built as DOM, so names are never parsed as HTML).
+ */
 function setLabel(host: HTMLElement | null, text: string) {
   if (!host) return;
-  host.replaceChildren(...[...text].map((ch) => {
-    const s = document.createElement("span");
-    s.className = "tr__ch";
-    s.textContent = ch === " " ? " " : ch;
-    return s;
+  host.replaceChildren(...text.split(/\s+/).filter(Boolean).map((word) => {
+    const w = document.createElement("span");
+    w.className = "tr__word";
+    w.append(...[...word].map((ch) => {
+      const s = document.createElement("span");
+      s.className = "tr__ch";
+      s.textContent = ch;
+      return s;
+    }));
+    return w;
   }));
 }
 
@@ -62,8 +70,10 @@ export function Transition() {
       if (url.pathname + url.search === here) { if (url.hash) return; e.preventDefault(); scrollToTop(false); return; }
       e.preventDefault();
       if (busy.current) return;
-      if (prefersReduced()) { nav(to); return; }
+      // filters and sorting only change the query: swap in place, no curtain
+      if (prefersReduced() || url.pathname === location.pathname) { nav(to); return; }
       busy.current = true;
+      setCovered(true); // hold the next page's entrance until the curtain lifts
       setLabel(lbl.current, labelFor(url.pathname));
       gsap.timeline()
         .set(el.current, { display: "grid" })
@@ -91,14 +101,15 @@ export function Transition() {
       requestAnimationFrame(() => {
         scrollToTop(true);
         ScrollTrigger.refresh();
+        setCovered(false, 0.42); // the new page sets up its reveals now; on-screen ones start as the panels clear
         gsap.timeline({ onComplete: () => { busy.current = false; gsap.set(el.current, { display: "none" }); } })
-          .to(".tr__ch", { yPercent: -115, opacity: 0, duration: 0.4, ease: EASE.in, stagger: STAGGER.chars * 0.6 }, 0)
-          .to(".tr__logo", { yPercent: -60, opacity: 0, duration: 0.4, ease: EASE.in }, 0.05)
-          .to(".tr__panel", { yPercent: -100, skewY: -6, duration: 0.9, ease: EASE.inOut, stagger: 0.07 }, 0.2)
+          .to(".tr__ch", { yPercent: -115, opacity: 0, duration: 0.35, ease: EASE.in, stagger: STAGGER.chars * 0.5 }, 0)
+          .to(".tr__logo", { yPercent: -60, opacity: 0, duration: 0.35, ease: EASE.in }, 0.03)
+          .to(".tr__panel", { yPercent: -100, skewY: -6, duration: 0.85, ease: EASE.inOut, stagger: { each: 0.07, from: "end" } }, 0.1)
           .set(".tr__panel", { skewY: 0 });
       });
     };
-    const fallback = window.setTimeout(reveal, 1500);
+    const fallback = window.setTimeout(reveal, 3000); // slow chunk load: never leave the curtain down
     if (lastReady > navAt.current) reveal(); // page was already in the bundle and mounted first
     else window.addEventListener(PAGE_READY, reveal);
     return () => { window.removeEventListener(PAGE_READY, reveal); };

@@ -28,7 +28,7 @@ export default function About() {
       </section>
       <section className="wrap ab__offer" aria-labelledby="ab-o">
         <h2 id="ab-o" className="h-sec" data-reveal="lines">Çfarë ofrojmë</h2>
-        <ul data-reveal="stagger">
+        <ul data-reveal="tilt">
           {OFFERINGS.map((o, i) => <li key={o.t}><span>{String(i + 1).padStart(2, "0")}</span><strong>{o.t}</strong><p>{o.d}</p></li>)}
         </ul>
       </section>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { gsap, prefersReduced, lockScroll, EASE } from "../lib/motion";
+import { gsap, prefersReduced, lockScroll, setCovered, EASE } from "../lib/motion";
 import { useCatalog } from "../lib/catalog";
 import { Logo } from "./Logo";
 
@@ -15,7 +15,11 @@ export const introPlayed = { value: false };
 export function Preloader() {
   const { products, categories, ready } = useCatalog();
   const skipRef = useRef<() => void>(() => {});
-  const [skip] = useState(() => seen() || prefersReduced());
+  const [skip] = useState(() => {
+    const s = seen() || prefersReduced();
+    if (!s) setCovered(true); // set during the first render, before any page wires its reveals
+    return s;
+  });
   const root = useRef<HTMLDivElement>(null);
   const [gone, setGone] = useState(skip);
 
@@ -59,12 +63,13 @@ export function Preloader() {
         .fromTo(".pre__logo", { opacity: 0, scale: 0.7, yPercent: 30 }, { opacity: 1, scale: 1, yPercent: 0, duration: 0.9 }, "lock")
         .to(".pre__count", { yPercent: -110, duration: 0.7, ease: "expo.in" }, "lock")
         .to(".pre__words, .pre__skip", { opacity: 0, duration: 0.4 }, "lock")
+        .add(() => setCovered(false, 0.45), "lock+=0.7")
         .to(".pre__panel--top", { yPercent: -100, duration: 1.3, ease: "expo.inOut" }, "lock+=0.75")
         .to(".pre__panel--bottom", { yPercent: 100, duration: 1.3, ease: "expo.inOut" }, "lock+=0.75")
         .to(".pre__center", { scale: 1.6, opacity: 0, duration: 0.9, ease: "expo.in" }, "lock+=0.55")
         .add(() => { introPlayed.value = true; window.dispatchEvent(new Event(INTRO_DONE)); }, "lock+=1.05");
     }, el);
-    return () => { ctx.revert(); lockScroll(false); };
+    return () => { ctx.revert(); lockScroll(false); setCovered(false); };
   }, [skip, ready, products]);
 
   if (gone) return null;

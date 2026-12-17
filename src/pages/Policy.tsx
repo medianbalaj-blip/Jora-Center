@@ -14,7 +14,7 @@ export default function Policy({ doc }: { doc: PolicyDoc }) {
         </nav>
         <div className="po__body">
           {doc.sections.map((s, i) => (
-            <section key={s.h} id={id(s.h)} data-reveal="fade">
+            <section key={s.h} id={id(s.h)} data-reveal="left">
               <h2><span>{String(i + 1).padStart(2, "0")}</span>{s.h}</h2>
               {s.p.map((p) => <p key={p}>{p}</p>)}
             </section>

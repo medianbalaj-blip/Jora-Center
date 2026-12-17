@@ -5,7 +5,7 @@ import { Page, PageHead } from "../components/Page";
 import { ProductCard } from "../components/ProductCard";
 import { Marquee } from "../components/Marquee";
 import { fold } from "../components/Search";
-import { gsap, Flip, prefersReduced, ScrollTrigger } from "../lib/motion";
+import { gsap, Flip, prefersReduced, ScrollTrigger, whenUncovered } from "../lib/motion";
 import NotFound from "./NotFound";
 
 const SORTS = [
@@ -61,8 +61,13 @@ export default function Products() {
     if (!grid.current || prefersReduced()) return;
     const cells = Array.from(grid.current.querySelectorAll<HTMLElement>(".pg__cell:not(.is-in)"));
     cells.forEach((el) => el.classList.add("is-in"));
-    const b = ScrollTrigger.batch(cells, { start: "top 95%", once: true, onEnter: (els) => gsap.fromTo(els, { y: 80, opacity: 0, rotateX: -25 }, { y: 0, opacity: 1, rotateX: 0, stagger: 0.06, duration: 1.1, ease: "expo.out", overwrite: true }) });
-    return () => b.forEach((t) => t.kill());
+    let b: ScrollTrigger[] = [];
+    // wait for the curtain, or the first row animates unseen behind it
+    const cancel = whenUncovered(() => {
+      gsap.set(cells, { opacity: 0 }); // hidden only once motion is running, so no-JS keeps them visible
+      b = ScrollTrigger.batch(cells, { start: "top 95%", once: true, onEnter: (els) => gsap.fromTo(els, { y: 80, opacity: 0, rotateX: -25, transformPerspective: 1000 }, { y: 0, opacity: 1, rotateX: 0, stagger: 0.06, duration: 1.1, ease: "expo.out", overwrite: true }) });
+    });
+    return () => { cancel(); b.forEach((t) => t.kill()); };
   }, [shown, list, ready]);
 
   if (ready && cat && !c) return <NotFound />;

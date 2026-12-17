@@ -7,7 +7,7 @@ import { Price } from "../components/Price";
 import { flyToCart } from "../components/flyToCart";
 import { IHeart, IMinus, IPlus, ITruck, ICash, IReturn, IArrow } from "../components/Icons";
 import { Rail } from "../sections/Rail";
-import { gsap, prefersReduced, isTouch } from "../lib/motion";
+import { gsap, prefersReduced, isTouch, whenUncovered } from "../lib/motion";
 import NotFound from "./NotFound";
 
 /** Splits the catalogue description into a lead line and "Label: text" feature rows. */
@@ -33,7 +33,11 @@ export default function Product() {
   useEffect(() => {
     if (!stage.current || prefersReduced()) return;
     const el = stage.current.querySelector(".pd__main");
-    if (el) gsap.fromTo(el, { opacity: 0, scale: 1.08, filter: "blur(12px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.9 });
+    // transform + opacity only (a blur filter repaints every frame); waits for the curtain
+    if (!el) return;
+    let tw: gsap.core.Tween | undefined;
+    const cancel = whenUncovered(() => { tw = gsap.fromTo(el, { opacity: 0, scale: 1.12, yPercent: 4 }, { opacity: 1, scale: 1, yPercent: 0, duration: 1.1 }); });
+    return () => { cancel(); tw?.kill(); };
   }, [img, slug]);
 
   if (!ready) return <div className="page pd-skel wrap" aria-busy="true" />;
@@ -69,7 +73,7 @@ export default function Product() {
             <img ref={zoom} key={imgs[img]} className="pd__main" src={imgs[img]} alt={displayName(p)} />
           </div>
           {imgs.length > 1 && (
-            <div className="pd__thumbs" role="tablist" aria-label="Fotot e produktit">
+            <div className="pd__thumbs" data-reveal="tilt" role="tablist" aria-label="Fotot e produktit">
               {imgs.map((s, i) => <button key={s} role="tab" aria-selected={i === img} className={i === img ? "is-on" : ""} onClick={() => setImg(i)}><img src={s} alt={`Foto ${i + 1}`} loading="lazy" /></button>)}
             </div>
           )}
@@ -77,10 +81,10 @@ export default function Product() {
         <div className="pd__info">
           {c && <Link to={categoryUrl(c.slug)} className="kicker" data-reveal="fade">{c.name}</Link>}
           <h1 className="pd__title" data-reveal="lines">{displayName(p)}</h1>
-          <div className="pd__price"><Price value={p.price} /></div>
-          <p className={`pd__stock ${p.stock <= 0 ? "is-out" : p.stock <= 5 ? "is-low" : ""}`}><i />{stockLabel(p)}</p>
+          <div className="pd__price" data-reveal="up" data-delay="0.15"><Price value={p.price} /></div>
+          <p data-reveal="fade" data-delay="0.25" className={`pd__stock ${p.stock <= 0 ? "is-out" : p.stock <= 5 ? "is-low" : ""}`}><i />{stockLabel(p)}</p>
           {text.length > 0 && <p className="pd__lead" data-reveal="fade">{text.join(" ")}</p>}
-          <div className="pd__buy">
+          <div className="pd__buy" data-reveal="up" data-delay="0.3">
             <div className="qty">
               <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Një më pak" disabled={qty <= 1}><IMinus /></button>
               <span aria-live="polite">{qty}</span>
@@ -92,7 +96,7 @@ export default function Product() {
             <button className={`pd__fav ${cart.isFav(p.id) ? "is-on" : ""}`} onClick={() => cart.toggleFav(p.id)} aria-pressed={cart.isFav(p.id)} aria-label="Shto te të preferuarat"><IHeart filled={cart.isFav(p.id)} /></button>
           </div>
           {inCart > 0 && <p className="pd__incart">{inCart} copë në shportë.</p>}
-          <ul className="pd__perks">
+          <ul className="pd__perks" data-reveal="stagger">
             <li><ITruck size={22} /><span><b>Dërgesë në të gjithë Kosovën.</b> Zakonisht 2–5 ditë, me partnerë të autorizuar.</span></li>
             <li><ICash size={22} /><span><b>Pagesë me para në dorëzim.</b> Paguani kur e merrni paketën.</span></li>
             <li><IReturn size={22} /><span><b>Kthim i thjeshtë.</b> Për produkt të dëmtuar ose të gabuar, njoftoni brenda 24 orëve.</span></li>

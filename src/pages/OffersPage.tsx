@@ -20,7 +20,7 @@ export default function OffersPage() {
         <div className="ofp__info">
           <span className={`of__pill ${live ? "is-live" : ""}`} data-reveal="fade">{live ? "Aktive tani" : "Fletushka e fundit"}</span>
           <h2 className="h-sec" data-reveal="lines">{f.title}</h2>
-          <p className="ofp__date" data-reveal="fade">{f.label}</p>
+          <p className="ofp__date" data-reveal="right">{f.label}</p>
           <p data-reveal="fade">{f.note}</p>
           <a href={flyerPdf(f)} target="_blank" rel="noopener noreferrer" className="btn btn--red btn--lg magnetic">Hap fletushkën <IArrowUp /></a>
         </div>
@@ -34,7 +34,7 @@ export default function OffersPage() {
       )}
       <section className="wrap ofp__arch" aria-labelledby="ofp-a">
         <h2 id="ofp-a" className="h-sub" data-reveal="lines">Fletushkat e mëparshme</h2>
-        <div className="ofp__grid" data-reveal="stagger">
+        <div className="ofp__grid" data-reveal="tilt">
           {past.map((x) => (
             <a key={x.id} href={flyerPdf(x)} target="_blank" rel="noopener noreferrer" className="ofp__item" data-cursor="Hap">
               <div className="ofp__img"><img src={flyerCover(x)} alt={`Fletushka: ${x.title}`} loading="lazy" /></div>

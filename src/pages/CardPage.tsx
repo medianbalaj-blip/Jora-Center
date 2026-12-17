@@ -27,12 +27,12 @@ export default function CardPage() {
         </ul>
       </section>
       <section className="wrap cp__app">
-        <div className="cp__appimg" data-reveal="img"><img src="/media/brand/hero-app.webp" alt="Aplikacioni Jora Center me kartelën digjitale" loading="lazy" /></div>
+        <div className="cp__appimg" data-reveal="img" data-speed="0.12"><img src="/media/brand/hero-app.webp" alt="Aplikacioni Jora Center me kartelën digjitale" loading="lazy" /></div>
         <div>
           <h2 className="h-sec" data-reveal="lines">Kartelë digjitale</h2>
           <p data-reveal="fade">{CARD.body}</p>
           <p data-reveal="fade">{CARD.app}</p>
-          <ol className="cp__steps" data-reveal="stagger">{CARD.steps.map((s, i) => <li key={s}><b>{i + 1}</b>{s}</li>)}</ol>
+          <ol className="cp__steps" data-reveal="tilt">{CARD.steps.map((s, i) => <li key={s}><b>{i + 1}</b>{s}</li>)}</ol>
           <div className="cp__btns">
             <a href={CONTACT.apps.ios} target="_blank" rel="noopener noreferrer" className="btn btn--red magnetic">App Store</a>
             <a href={CONTACT.apps.android} target="_blank" rel="noopener noreferrer" className="btn btn--line magnetic">Google Play</a>
